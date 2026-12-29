@@ -6,14 +6,15 @@ Ahiru-TPM is a Rust 2024 CLI and drop-in replacement for the Tmux Plugin Manager
 
 - Define CLI options in `src/args.rs`. Follow dispatch from `src/main.rs` through `src/cmd.rs` to the operation in `src/plugins/`. Keep tmux interaction in `src/tmux.rs` and bindings in `src/key_bindings.rs`.
 - For configuration changes, check `src/tmux_config_parser.rs` alongside `src/tmux-config.pest` and `src/source-path.pest`. Plugin specifications have a separate grammar and parser in `src/spec.pest` and `src/spec.rs`. Update parser tests alongside syntax changes.
-- `flake.nix` exposes the CLI package, overlay and development shell. Keep Pest grammars in the Crane source filter. `shell.nix` also reads the pinned inputs from `flake.lock` for standalone use.
+- `flake.nix` exposes per-system packages and development shells. Keep `overlays.default` and `overlays.ahiru-tpm` outside the system loop; both select the host platform's CLI package. Keep Pest grammars in the Crane source filter. `shell.nix` also reads the pinned inputs from `flake.lock` for standalone use.
 - Use `anyhow::Context` and `?` to identify the failing file, plugin or operation. Keep `README.md` examples aligned with user-visible CLI and configuration changes.
 
 ## Development and verification
 
 - Use `nix develop` for the development shell. Build with `cargo build --locked`.
 - Run focused tests with `cargo test --locked <filter>`. Use `cargo fmt -- --check` for formatting and `cargo clippy --locked --all-targets --all-features` for linting.
-- For Nix changes, run `nix flake check` and `nix build --no-link`. Follow `src/plugins/AGENTS.md` for safe manual integration checks.
+- For Nix changes, run `nix flake check` and `nix build --no-link`. While deprecated `overlays.<system>` sets are supported, expect the overlay type error from `nix flake check`. Verify both overlay names with and without the system component; only the legacy paths should warn.
+- Follow `src/plugins/AGENTS.md` for safe manual integration checks.
 
 ## Commit workflow
 

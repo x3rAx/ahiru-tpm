@@ -130,7 +130,7 @@ and through home-manager:
         modules = [
           ({pkgs, ...}: {
             environment.systemPackages = [
-                ahiru-tpm.packages.${pkgs.system}.default
+                ahiru-tpm.packages.${pkgs.stdenv.hostPlatform.system}.default
             ];
           })
         ];
@@ -144,7 +144,7 @@ and through home-manager:
         modules = [
           ({pkgs, ...}: {
             home.packages = [
-                ahiru-tpm.packages.${pkgs.system}.default
+                ahiru-tpm.packages.${pkgs.stdenv.hostPlatform.system}.default
             ];
           })
         ];
@@ -175,16 +175,25 @@ In essence, add `github:x3rAx/ahiru-tpm` to your inputs:
 Then add the following to your packages list:
 
 ```nix
-ahiru-tpm.packages.${pkgs.system}.default
+ahiru-tpm.packages.${pkgs.stdenv.hostPlatform.system}.default
 ```
 
-Or use the overlay:
+Or use the overlay and install `pkgs.ahiru-tpm`. The overlay selects the
+host platform automatically.
 
 ```nix
 nixpkgs.overlays = [
-    ahiru-tpm.overlays.${pkgs.system}.default
-]
+  ahiru-tpm.overlays.default
+];
 ```
+
+Older overlay paths still work but emit a deprecation warning. Remove the
+system component from the overlay path, not from `packages`:
+
+| Deprecated | Replacement |
+| --- | --- |
+| `ahiru-tpm.overlays.${system}.default` | `ahiru-tpm.overlays.default` |
+| `ahiru-tpm.overlays.${system}.ahiru-tpm` | `ahiru-tpm.overlays.ahiru-tpm` |
 
 ### Build from source
 

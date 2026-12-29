@@ -16,6 +16,7 @@
   };
 
   outputs = {
+    self,
     nixpkgs,
     flake-utils,
     crane,
@@ -53,11 +54,22 @@
           default = packages.ahiru-tpm;
           ahiru-tpm = craneLib.buildPackage {src = cleanCargoSource ./.;};
         };
-
-        overlays = {
-          default = overlays.ahiru-tpm;
-          ahiru-tpm = _final: _prev: {ahiru-tpm = packages.ahiru-tpm;};
-        };
       }
-    );
+    )
+    // {
+      overlays = let
+        legacyOverlays = system: packages:
+          nixpkgs.lib.genAttrs ["default" "ahiru-tpm"] (name:
+            nixpkgs.lib.warn
+            "ahiru-tpm.overlays.${system}.${name} is deprecated. Use ahiru-tpm.overlays.${name} instead; the host platform is selected automatically."
+            (_final: _prev: {inherit (packages) ahiru-tpm;}));
+      in
+        {
+          default = self.overlays.ahiru-tpm;
+          ahiru-tpm = final: _prev: {
+            ahiru-tpm = self.packages.${final.stdenv.hostPlatform.system}.ahiru-tpm;
+          };
+        }
+        // builtins.mapAttrs legacyOverlays self.packages;
+    };
 }
