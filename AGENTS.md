@@ -22,4 +22,26 @@ Ahiru-TPM is a Rust 2024 CLI and drop-in replacement for the Tmux Plugin Manager
 - Prefer correcting the commit that introduced a problem, especially a broken build, if later commits can retain their substance. Resolving rebase conflicts is fine. If later changes would need substantial rework, make a separate fix commit instead.
 - Prefer a separate fix commit for a newly discovered edge case in otherwise working code so the history explains the bug and its fix.
 - You may amend or rebase your own unpublished commits from this run. Ask before rewriting any other history or pushing.
-- Follow the project's documented commit convention. Otherwise inspect recent subjects and follow the established style. If no convention is clear, use a concise English imperative without an emoji or type prefix.
+
+### Commit messages
+
+This project uses Emoji-Log: `EMOJI TYPE: Message`. Write the message in the imperative to say what the commit changes. For `FIX`, you may instead describe the bug it fixes.
+
+Aim for a subject of at most 72 characters. Separate an optional description from the subject with one blank line. Use prose paragraphs, bullet lists or both.
+
+| Emoji | Type     | Use case                            |
+| ----- | -------- | ----------------------------------- |
+| 📦    | NEW      | New functionality                   |
+| 👌    | IMPROVE  | Enhancements, refactoring           |
+| 🐛    | FIX      | Bug fixes                           |
+| 📖    | DOC      | Documentation (README, inline docs) |
+| 🚀    | RELEASE  | Version releases                    |
+| 🤖    | TEST     | Testing changes                     |
+| ‼️    | BREAKING | Breaking changes                    |
+
+Examples:
+
+- `📦 NEW: Add CSV export for search results`
+- `👌 IMPROVE: Stream CSV exports to reduce memory usage`
+- `🐛 FIX: Preserve leading zeros when importing postal codes`
+- `🐛 FIX: Missing headers in empty CSV exports`
