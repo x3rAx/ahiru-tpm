@@ -6,14 +6,14 @@ Ahiru-TPM is a Rust 2024 CLI and drop-in replacement for the Tmux Plugin Manager
 
 - Define CLI options in `src/args.rs`. Follow dispatch from `src/main.rs` through `src/cmd.rs` to the operation in `src/plugins/`. Keep tmux interaction in `src/tmux.rs` and bindings in `src/key_bindings.rs`.
 - For configuration changes, check `src/tmux_config_parser.rs` alongside `src/tmux-config.pest` and `src/source-path.pest`. Plugin specifications have a separate grammar and parser in `src/spec.pest` and `src/spec.rs`. Update parser tests alongside syntax changes.
-- `src/plugins/mod.rs` follows sourced configs, combines legacy `@tpm_plugins` entries with `@plugin` directives and rejects duplicate plugin names. Preserve load order: sequential plugins run in configuration order before parallel plugins.
+- `flake.nix` exposes the CLI package, overlay and development shell. Keep Pest grammars in the Crane source filter. `shell.nix` also reads the pinned inputs from `flake.lock` for standalone use.
 - Use `anyhow::Context` and `?` to identify the failing file, plugin or operation. Keep `README.md` examples aligned with user-visible CLI and configuration changes.
 
 ## Development and verification
 
 - Use `nix develop` for the development shell. Build with `cargo build --locked`.
 - Run focused tests with `cargo test --locked <filter>`. Use `cargo fmt -- --check` for formatting and `cargo clippy --locked --all-targets --all-features` for linting.
-- For manual integration checks, use an isolated tmux server, temporary configuration and a disposable plugin directory. `clean` and `sync` can recursively delete unconfigured directories, and loading runs executable `.tmux` scripts.
+- For Nix changes, run `nix flake check` and `nix build --no-link`. Follow `src/plugins/AGENTS.md` for safe manual integration checks.
 
 ## Commit workflow
 
@@ -131,4 +131,7 @@ When the user requests a durable behavior change, record it here or in the relev
 
 ## Child DOX Index
 
-This project is not yet indexed. Before continuing you must scan the project, build the DOX tree and replace this message with the actual index. Go deep and scan files recursively to properly evaluate complexity and create nested DOX files where needed.
+The root owns CLI dispatch, parsing, tmux integration, packaging and project tooling.
+
+- `src/plugins/AGENTS.md`: plugin discovery, lifecycle and isolated integration checks.
+- `.github/AGENTS.md`: issue mirroring workflow and its Python scripts.
